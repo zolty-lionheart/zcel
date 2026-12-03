@@ -1,0 +1,8 @@
+# 工作区数据，不入库
+.workbuddy/
+.DS_Store
+
+# 依赖与构建产物（本项目为静态单页，无需构建）
+node_modules/
+dist/
+*.log

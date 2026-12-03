@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>零碳智慧物流具身智能平台 · ZCEL</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b14; --panel-a:rgba(12,26,42,.92); --panel-b:rgba(8,17,29,.86);
+  --line:rgba(61,196,255,.16); --line-2:rgba(61,196,255,.34);
+  --cy:#3ddcff; --cy-d:#1a8fb8; --gn:#3dffb0; --am:#ffc247; --rd:#ff5d6c; --pu:#9d8bff;
+  --tx:#cfe3f5; --dim:#6a8199;
+}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 620px at 18% -12%, rgba(29,120,180,.20), transparent 62%),
+    radial-gradient(900px 520px at 92% 112%, rgba(20,180,140,.13), transparent 62%),
+    var(--bg);
+  color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(61,196,255,.042) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(61,196,255,.042) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(circle at 50% 42%, #000 28%, transparent 86%);
+  mask-image:radial-gradient(circle at 50% 42%, #000 28%, transparent 86%);
+}
+.num{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+
+/* ---------- header ---------- */
+.top{
+  height:58px;display:flex;align-items:center;gap:20px;padding:0 18px;position:relative;z-index:5;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(9,20,34,.96),rgba(6,11,20,.55));
+  box-shadow:0 1px 0 rgba(61,196,255,.08),0 8px 24px -18px rgba(61,220,255,.5);
+}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.logo{flex:0 0 auto;filter:drop-shadow(0 0 8px rgba(61,220,255,.45))}
+.brand-tx h1{font-size:16px;font-weight:600;letter-spacing:1.6px;color:#e6f4ff;line-height:1.2}
+.brand-tx p{font-size:8.5px;letter-spacing:1.9px;color:#4d7f9c;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.tabs{display:flex;gap:4px;margin:0 auto}
+.tabs button{
+  background:transparent;border:1px solid transparent;color:var(--dim);font-family:inherit;
+  padding:7px 15px;border-radius:4px;font-size:12.5px;letter-spacing:.8px;cursor:pointer;transition:.18s;
+}
+.tabs button:hover{color:var(--tx);background:rgba(61,196,255,.07)}
+.tabs button.active{
+  color:#04121c;font-weight:600;
+  background:linear-gradient(180deg,var(--cy),#22b8e0);
+  box-shadow:0 0 20px rgba(61,220,255,.35),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.meta{display:flex;align-items:center;gap:12px;flex:0 0 auto;font-size:11.5px;color:var(--dim)}
+.pill{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:20px;
+  background:rgba(61,196,255,.05);font-size:11px;letter-spacing:.4px}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--gn);box-shadow:0 0 8px var(--gn);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{font-size:14px;color:#a9d8f0;letter-spacing:.6px}
+.ver{color:#3d6480;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;border-left:1px solid var(--line);padding-left:12px}
+
+/* ---------- layout ---------- */
+#main{height:calc(100vh - 58px);padding:10px;position:relative;z-index:2}
+.view{display:none;height:100%;gap:10px}
+.view.active{display:grid;grid-template-rows:minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;height:100%}
+
+.panel{
+  position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:6px;
+  background:linear-gradient(180deg,var(--panel-a),var(--panel-b));
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(61,196,255,.06),0 12px 30px -24px rgba(0,0,0,.9);
+}
+.panel::before,.panel::after{content:'';position:absolute;width:11px;height:11px;pointer-events:none;opacity:.55}
+.panel::before{top:-1px;left:-1px;border-top:1px solid var(--cy);border-left:1px solid var(--cy)}
+.panel::after{bottom:-1px;right:-1px;border-bottom:1px solid var(--cy);border-right:1px solid var(--cy)}
+.panel.grow{flex:1}
+.ph{flex:0 0 auto;height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 12px;border-bottom:1px solid rgba(61,196,255,.09);background:rgba(61,196,255,.03)}
+.ph h3{font-size:12.5px;font-weight:600;letter-spacing:1.2px;color:#a9cbdf;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ph h3::before{content:'';width:3px;height:12px;border-radius:1px;background:linear-gradient(180deg,var(--cy),transparent)}
+.ph .sub{font-size:10.5px;color:#4d7f9c;font-family:ui-monospace,Menlo,monospace;letter-spacing:.4px}
+.pb{padding:12px;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.pb > table,.pb > ul,.pb > .pipe{flex:0 0 auto}
+.pb.flush{padding:0}
+.tag{font-size:10px;padding:2px 7px;border-radius:3px;letter-spacing:.5px;
+  border:1px solid rgba(61,196,255,.28);color:var(--cy);background:rgba(61,196,255,.08)}
+.tag.gn{color:var(--gn);border-color:rgba(61,255,176,.3);background:rgba(61,255,176,.08)}
+.tag.am{color:var(--am);border-color:rgba(255,194,71,.3);background:rgba(255,194,71,.08)}
+.tag.rd{color:var(--rd);border-color:rgba(255,93,108,.3);background:rgba(255,93,108,.08)}
+
+/* ---------- overview grid ---------- */
+#view-overview{grid-template-columns:296px minmax(0,1fr) 340px}
+
+/* metric */
+.metric-hero{padding:2px 0 12px;border-bottom:1px dashed rgba(61,196,255,.14);margin-bottom:12px}
+.metric-hero .v{display:flex;align-items:baseline;gap:6px}
+.metric-hero .v b{font-size:34px;font-weight:600;line-height:1;color:#eafaff;
+  text-shadow:0 0 24px rgba(61,220,255,.45)}
+.metric-hero .v em{font-style:normal;font-size:12px;color:var(--dim);letter-spacing:.5px}
+.metric-hero small{display:block;margin-top:7px;font-size:11px;color:var(--dim);letter-spacing:.6px}
+.metric-hero .delta{font-size:11px;color:var(--gn);margin-left:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo > div{background:rgba(61,196,255,.04);border:1px solid rgba(61,196,255,.1);border-radius:5px;padding:9px 10px}
+.duo b{display:block;font-size:19px;font-weight:600;color:#d9f2ff;line-height:1.1}
+.duo small{display:block;font-size:10.5px;color:var(--dim);margin-top:5px;letter-spacing:.4px}
+.budget{margin-top:14px}
+.budget-top{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:6px}
+.budget-top b{color:#b8dff2;font-family:ui-monospace,Menlo,monospace}
+.track{height:7px;border-radius:4px;background:rgba(61,196,255,.1);overflow:hidden;position:relative}
+.track > i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,var(--gn),var(--cy));box-shadow:0 0 12px rgba(61,220,255,.5);transition:width .6s}
+.track.am > i{background:linear-gradient(90deg,var(--am),#ff8a5c)}
+.track.rd > i{background:linear-gradient(90deg,var(--rd),#ff8a5c)}
+
+.cv-box{position:relative;flex:1;min-height:0;width:100%}
+.cv-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px}
+.legend li{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#93b4c9}
+.legend i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}
+.legend b{margin-left:auto;font-family:ui-monospace,Menlo,monospace;color:#cfe3f5;font-weight:500}
+
+/* bim */
+#bim-wrap{position:relative;width:100%;height:100%;overflow:hidden}
+#bim{width:100%;height:100%;display:block}
+.scan{position:absolute;left:0;right:0;height:120px;pointer-events:none;opacity:.5;
+  background:linear-gradient(180deg,transparent,rgba(61,220,255,.09) 70%,rgba(61,220,255,.55) 100%);
+  border-bottom:1px solid rgba(61,220,255,.5);animation:scan 7s linear infinite}
+@keyframes scan{0%{top:-120px}100%{top:100%}}
+.bim-legend{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;
+  font-size:10px;color:#7f9db2;letter-spacing:.5px;pointer-events:none}
+.bim-legend i{display:block;width:74px;height:6px;border-radius:3px;
+  background:linear-gradient(90deg,hsl(195,64%,46%),hsl(150,64%,46%),hsl(60,70%,50%),hsl(25,80%,52%),hsl(0,80%,54%))}
+.bim-badge{position:absolute;left:12px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:10.5px;padding:4px 9px;border-radius:3px;cursor:pointer;font-family:inherit;
+  border:1px solid rgba(61,196,255,.18);background:rgba(6,14,24,.7);color:#5d8299;letter-spacing:.4px;transition:.16s}
+.chip:hover{color:#a9cbdf;border-color:rgba(61,196,255,.4)}
+.chip.on{color:#04121c;background:linear-gradient(180deg,rgba(61,220,255,.95),rgba(34,184,224,.9));
+  border-color:transparent;font-weight:600;box-shadow:0 0 14px rgba(61,220,255,.3)}
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;z-index:9;
+  min-width:168px;padding:9px 11px;border-radius:5px;transform:translate(-50%,-118%);
+  background:rgba(6,16,28,.96);border:1px solid var(--line-2);
+  box-shadow:0 14px 34px -14px #000,0 0 0 1px rgba(0,0,0,.4);font-size:11px;line-height:1.7;color:#bcd9ea}
+.tip b{display:block;font-size:12px;color:#eafaff;margin-bottom:4px;letter-spacing:.6px}
+.tip .k{color:#6a8199;display:inline-block;width:56px}
+.tip .v{font-family:ui-monospace,Menlo,monospace;color:#8fe6ff}
+
+.strip{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.strip .s{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:6px;
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(12,26,42,.9),rgba(8,17,29,.8));position:relative;overflow:hidden}
+.strip .s::after{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cy);opacity:.7}
+.strip .s b{font-size:21px;font-weight:600;color:#e4f7ff;line-height:1;font-family:ui-monospace,Menlo,monospace}
+.strip .s b i{font-style:normal;font-size:11px;color:var(--dim);margin-left:3px;font-family:inherit}
+.strip .s small{font-size:10.5px;color:var(--dim);margin-top:6px;letter-spacing:.5px}
+
+/* kpi */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid rgba(61,196,255,.12);border-radius:5px;padding:8px 10px;background:rgba(61,196,255,.035)}
+.kpi small{display:block;font-size:10px;color:var(--dim);letter-spacing:.5px}
+.kpi b{display:block;font-size:17px;font-weight:600;margin-top:4px;color:#dff4ff;font-family:ui-monospace,Menlo,monospace}
+.kpi b i{font-style:normal;font-size:10px;color:var(--dim);margin-left:2px;font-family:inherit}
+.kpi.gn b{color:var(--gn)} .kpi.am b{color:var(--am)} .kpi.cy b{color:var(--cy)}
+
+/* event feed */
+.feed{list-style:none;display:flex;flex-direction:column;gap:7px}
+.feed li{display:flex;gap:8px;font-size:11px;line-height:1.5;padding-left:2px;animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.feed .t{flex:0 0 auto;color:#4d7f9c;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;padding-top:1px}
+.feed .d{width:5px;height:5px;border-radius:50%;flex:0 0 auto;margin-top:5px;background:var(--cy);box-shadow:0 0 7px currentColor}
+.feed .m{color:#a3c2d6}
+.feed li.w .d{background:var(--am)} .feed li.e .d{background:var(--rd)} .feed li.g .d{background:var(--gn)}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{text-align:left;font-weight:500;color:#5d8299;font-size:10.5px;letter-spacing:.6px;
+  padding:6px 8px;border-bottom:1px solid rgba(61,196,255,.14);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid rgba(61,196,255,.06);color:#b6d3e4}
+tr:hover td{background:rgba(61,196,255,.05)}
+td .num{color:#dff4ff}
+.bar-cell{display:flex;align-items:center;gap:7px}
+.bar-cell .track{flex:1;height:5px}
+
+/* dock */
+.dock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dock{border-radius:5px;padding:8px 9px;border:1px solid rgba(61,196,255,.13);
+  background:rgba(61,196,255,.035);position:relative;overflow:hidden}
+.dock .no{font-size:11.5px;color:#cfe3f5;font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.dock .st{font-size:10px;margin-top:4px;letter-spacing:.4px}
+.dock .veh{font-size:10px;color:#6a8199;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.dock.busy{border-color:rgba(61,255,176,.3);background:rgba(61,255,176,.06)}
+.dock.busy .st{color:var(--gn)}
+.dock.wait{border-color:rgba(255,194,71,.3);background:rgba(255,194,71,.06)}
+.dock.wait .st{color:var(--am)}
+.dock.free .st{color:#6a8199}
+.dock.busy::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:40%;
+  background:var(--gn);box-shadow:0 0 10px var(--gn);animation:slide 2.4s ease-in-out infinite}
+@keyframes slide{0%,100%{left:0;width:30%}50%{left:60%;width:40%}}
+
+/* robot list */
+.rbt-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rbt{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:9px;
+  padding:8px 9px;border-radius:5px;border:1px solid rgba(61,196,255,.1);background:rgba(61,196,255,.03);cursor:pointer;transition:.15s}
+.rbt:hover{border-color:var(--line-2);background:rgba(61,196,255,.08)}
+.rbt.sel{border-color:rgba(61,220,255,.55);background:rgba(61,220,255,.12);box-shadow:0 0 0 1px rgba(61,220,255,.2)}
+.rbt .ic{width:26px;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+  background:rgba(61,220,255,.1);border:1px solid rgba(61,220,255,.2);font-size:12px;color:var(--cy)}
+.rbt .nm{font-size:11.5px;color:#d3e9f7;letter-spacing:.3px}
+.rbt .sm{font-size:10px;color:#6a8199;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.rbt .bat{font-size:10.5px;font-family:ui-monospace,Menlo,monospace;color:#8fe6ff}
+.rbt .bat.low{color:var(--am)}
+
+/* scene cards */
+.scene-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:9px;height:100%}
+.scene{border-radius:6px;border:1px solid rgba(61,196,255,.14);padding:10px 11px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:linear-gradient(160deg,rgba(61,196,255,.07),rgba(61,196,255,.02));transition:.18s;cursor:pointer}
+.scene:hover{border-color:rgba(61,220,255,.45);transform:translateY(-1px);box-shadow:0 10px 24px -14px rgba(61,220,255,.6)}
+.scene .h{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.scene .nm{font-size:12px;color:#e2f4ff;letter-spacing:.4px;font-weight:500}
+.scene .en{font-size:9px;color:#4d7f9c;letter-spacing:.6px;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.scene .meta2{display:flex;gap:10px;margin-top:9px;font-size:10px;color:#7f9db2;font-family:ui-monospace,Menlo,monospace}
+.scene .desc{font-size:10.5px;line-height:1.65;color:#6a8199;margin-top:9px;letter-spacing:.2px}
+.scene .thumb{flex:1 1 auto;min-height:44px;margin-top:10px;border-radius:4px;position:relative;overflow:hidden;
+  border:1px solid rgba(61,196,255,.11);
+  background:repeating-linear-gradient(62deg,rgba(61,220,255,.07) 0 1px,transparent 1px 8px),
+             radial-gradient(circle at 32% 130%,rgba(61,220,255,.22),transparent 72%),
+             linear-gradient(180deg,rgba(8,20,32,.4),rgba(6,14,24,.7))}
+.scene .thumb span{position:absolute;left:8px;bottom:5px;font-size:8.5px;letter-spacing:.5px;
+  color:#4d7f9c;font-family:ui-monospace,Menlo,monospace}
+.scene .thumb::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(61,220,255,.18),transparent);
+  transform:translateX(-100%);animation:sweep 4.5s linear infinite}
+@keyframes sweep{0%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+.scene .meta2 b{color:#cfe3f5;font-weight:500}
+.scene .mini{height:3px;border-radius:2px;background:rgba(61,196,255,.12);margin-top:auto;overflow:hidden}
+.scene .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--gn))}
+.scene .glowline{position:absolute;left:0;top:0;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(61,220,255,.55),transparent)}
+
+/* pipeline */
+.pipe{display:flex;align-items:center;gap:0;padding:4px 0}
+.pipe .step{flex:1;text-align:center;position:relative;padding:0 4px}
+.pipe .step .dot{width:26px;height:26px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(61,196,255,.35);background:rgba(6,16,28,.9);color:var(--cy);font-size:11px;
+  font-family:ui-monospace,Menlo,monospace;box-shadow:0 0 14px -4px rgba(61,220,255,.7)}
+.pipe .step .nm{font-size:10.5px;color:#a3c2d6;letter-spacing:.3px}
+.pipe .step .sm{font-size:9.5px;color:#4d7f9c;margin-top:3px;font-family:ui-monospace,Menlo,monospace}
+.pipe .step::after{content:'';position:absolute;top:13px;left:calc(50% + 18px);right:calc(-50% + 18px);height:1px;
+  background:linear-gradient(90deg,rgba(61,196,255,.4),rgba(61,196,255,.1))}
+.pipe .step:last-child::after{display:none}
+
+/* topo */
+.topo-wrap{position:relative;width:100%;height:100%}
+.topo-wrap svg{width:100%;height:100%;display:block}
+
+/* misc */
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0}
+.muted{color:var(--dim)}
+.hl{color:var(--cy)}
+.hl-g{color:var(--gn)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(61,196,255,.22);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(61,196,255,.4)}
+::-webkit-scrollbar-track{background:transparent}
+#view-carbon{grid-template-columns:1fr 1.55fr 320px}
+#view-logistics{grid-template-columns:1fr 1fr 320px}
+#view-cloud{grid-template-columns:330px minmax(0,1fr) minmax(0,1fr) 300px}
+#view-sim{grid-template-columns:1fr 1fr 330px}
+@media (max-width:1500px){
+  #view-overview{grid-template-columns:266px minmax(0,1fr) 306px}
+  #view-carbon{grid-template-columns:1fr 1.4fr 292px}
+  #view-logistics{grid-template-columns:1fr 1fr 292px}
+  #view-cloud{grid-template-columns:300px minmax(0,1fr) minmax(0,1fr) 280px}
+  #view-sim{grid-template-columns:1fr 1fr 300px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="logo" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#3ddcff"/><stop offset="1" stop-color="#3dffb0"/>
+        </linearGradient>
+      </defs>
+      <path d="M16 2.5 29 9.8v12.4L16 29.5 3 22.2V9.8z" fill="none" stroke="url(#lg1)" stroke-width="1.5"/>
+      <path d="M16 9.6 22.4 13v6.4L16 22.8 9.6 19.4V13z" fill="none" stroke="#3ddcff" stroke-width=".9" opacity=".65"/>
+      <circle cx="16" cy="16" r="2" fill="#3dffb0"/>
+    </svg>
+    <div class="brand-tx">
+      <h1>零碳智慧物流具身智能平台</h1>
+      <p>ZERO-CARBON EMBODIED LOGISTICS PLATFORM</p>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="active" data-view="overview">全景驾驶舱</button>
+    <button data-view="carbon">园区能碳</button>
+    <button data-view="logistics">智慧物流</button>
+    <button data-view="cloud">具身云控</button>
+    <button data-view="sim">仿真测试</button>
+  </nav>
+  <div class="meta">
+    <span class="pill"><i></i><span id="dev-count">1,284</span> 台设备在线</span>
+    <span class="clock num" id="clock">--:--:--</span>
+    <span class="ver">ZCEL v1.0</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ================= 全景驾驶舱 ================= -->
+  <section class="view active" id="view-overview">
+    <aside class="col" style="flex:0 0 296px">
+      <div class="panel">
+        <div class="ph"><h3>园区能碳总览</h3><span class="tag gn">实时</span></div>
+        <div class="pb">
+          <div class="metric-hero">
+            <div class="v"><b class="num" id="ovEnergy">42,860</b><em>kWh</em>
+              <span class="delta" id="ovDelta">↓ 8.4%</span></div>
+            <small>今日综合能耗 / 较昨日同时段</small>
+          </div>
+          <div class="duo">
+            <div>
+              <b class="num" id="ovCarbon">18.4</b>
+              <small>今日碳排 tCO₂e</small>
+            </div>
+            <div>
+              <b class="num" id="ovGreen">38.2</b>
+              <small>绿电占比 %</small>
+            </div>
+          </div>
+          <div class="budget">
+            <div class="budget-top"><span>月度碳配额使用</span><b id="quotaTxt">62.4%</b></div>
+            <div class="track am"><i id="quotaBar" style="width:62.4%"></i></div>
+            <div class="budget-top" style="margin-top:10px"><span>年度零碳进度</span><b class="hl-g">78.1%</b></div>
+            <div class="track"><i style="width:78.1%"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>能源结构</h3><span class="sub">今日</span></div>
+        <div class="pb" style="display:flex;flex-direction:column">
+          <div class="cv-box" style="min-height:130px"><canvas id="cv-mix"></canvas></div>
+          <ul class="legend" id="mixLegend"></ul>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>储能 / 电网交互</h3><span class="tag">SOC <b id="socTxt">72</b>%</span></div>
+        <div class="pb" style="padding:10px 12px 12px">
+          <div class="track"><i id="socBar" style="width:72%"></i></div>
+          <div class="duo" style="margin-top:10px;grid-template-columns:1fr 1fr 1fr">
+            <div style="padding:7px 8px"><b class="num" style="font-size:14px" id="pPv">1,240</b><small style="font-size:9.5px">光伏 kW</small></div>
+            <div style="padding:7px 8px"><b class="num" style="font-size:14px" id="pLoad">2,860</b><small style="font-size:9.5px">负荷 kW</small></div>
+            <div style="padding:7px 8px"><b class="num" style="font-size:14px;color:var(--gn)" id="pGrid">-1,620</b><small style="font-size:9.5px">上网 kW</small></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col">
+      <div class="panel grow">
+        <div class="ph">
+          <h3>BIM 园区数字孪生 <span class="sub" style="margin-left:4px">28.6 万 m² · 8 栋主体 · LOD300</span></h3>
+          <div style="display:flex;gap:5px">
+            <button class="chip on" data-layer="heat">能碳热力</button>
+            <button class="chip on" data-layer="agv">AGV 路径</button>
+            <button class="chip on" data-layer="robot">机器人位姿</button>
+          </div>
+        </div>
+        <div class="pb flush">
+          <div id="bim-wrap">
+            <svg id="bim" preserveAspectRatio="xMidYMid meet"></svg>
+            <div class="scan"></div>
+            <div class="bim-legend"><span>低</span><i></i><span>高</span><span style="margin-left:8px;color:#5d8299">能耗强度</span></div>
+            <div class="tip" id="bimTip"></div>
+          </div>
+        </div>
+      </div>
+      <div class="strip">
+        <div class="s"><b class="num" id="stRobot">58<i>台</i></b><small>在园具身智能体</small></div>
+        <div class="s"><b class="num" id="stTask">1,642<i>单</i></b><small>今日执行任务</small></div>
+        <div class="s"><b class="num" id="stLat">38<i>ms</i></b><small>云控端到端时延</small></div>
+        <div class="s"><b class="num" id="stSim">12<i>组</i></b><small>仿真测试运行中</small></div>
+      </div>
+    </section>
+
+    <aside class="col" style="flex:0 0 340px">
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>运行指标</h3><span class="sub" id="kpiTime">--:--</span></div>
+        <div class="pb" style="padding:10px">
+          <div class="kpi-grid">
+            <div class="kpi gn"><small>园区 PUE</small><b>1.28</b></div>
+            <div class="kpi cy"><small>月台周转率</small><b>4.7<i>次/日</i></b></div>
+            <div class="kpi"><small>库位利用率</small><b>86.4<i>%</i></b></div>
+            <div class="kpi am"><small>待处理告警</small><b>3</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 300px">
+        <div class="ph"><h3>碳排趋势 · 24h</h3><span class="sub">实际 / 基准线</span></div>
+        <div class="pb"><div class="cv-box" style="min-height:120px"><canvas id="cv-trend"></canvas></div></div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>实时事件流</h3><span class="tag">LIVE</span></div>
+        <div class="pb" style="padding:10px 12px"><ul class="feed" id="feed"></ul></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================= 园区能碳 ================= -->
+  <section class="view" id="view-carbon">
+    <div class="col" style="grid-column:1">
+      <div class="strip" style="grid-template-columns:1fr 1fr;gap:10px">
+        <div class="s"><b class="num">42,860<i>kWh</i></b><small>今日综合能耗</small></div>
+        <div class="s"><b class="num">18.4<i>t</i></b><small>今日碳排 tCO₂e</small></div>
+        <div class="s"><b class="num">0.86<i>kWh/㎡</i></b><small>单位面积能耗强度</small></div>
+        <div class="s"><b class="num">38.2<i>%</i></b><small>绿电消纳占比</small></div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>分项能耗构成</h3><span class="sub">今日 kWh</span></div>
+        <div class="pb"><div class="cv-box"><canvas id="cv-cat"></canvas></div></div>
+      </div>
+      <div class="panel" style="flex:0 0 200px">
+        <div class="ph"><h3>减碳措施执行</h3><span class="tag gn">4 项生效</span></div>
+        <div class="pb" style="padding:10px 12px">
+          <ul class="feed">
+            <li class="g"><span class="d"></span><span class="m">冷链压缩机群控优化 · 日节电 <b class="num hl-g">640 kWh</b></span></li>
+            <li class="g"><span class="d"></span><span class="m">AGV 波谷充电调度 · 削峰 <b class="num hl-g">380 kWh</b></span></li>
+            <li class="g"><span class="d"></span><span class="m">月台照明按需点亮 · 日节电 <b class="num hl-g">112 kWh</b></span></li>
+            <li class="g"><span class="d"></span><span class="m">光伏幕墙倾角自适应 · 增发 <b class="num hl-g">3.2%</b></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="grid-column:2">
+      <div class="panel grow">
+        <div class="ph"><h3>24h 负荷曲线 · 光伏叠加</h3><span class="sub">kW</span></div>
+        <div class="pb"><div class="cv-box"><canvas id="cv-load"></canvas></div></div>
+      </div>
+      <div class="panel" style="flex:0 0 318px">
+        <div class="ph"><h3>分区能耗强度排行</h3><span class="sub">kWh/m²·日</span></div>
+        <div class="pb" style="padding:4px 10px 10px">
+          <table id="zoneTable">
+            <thead><tr><th>区域 / 建筑</th><th>面积 ㎡</th><th>能耗 kWh</th><th>强度</th><th style="width:110px">对标</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="grid-column:3">
+      <div class="panel grow">
+        <div class="ph"><h3>碳排构成</h3><span class="sub">范围一 / 二</span></div>
+        <div class="pb" style="display:flex;flex-direction:column">
+          <div class="cv-box" style="min-height:140px"><canvas id="cv-scope"></canvas></div>
+          <ul class="legend" id="scopeLegend"></ul>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 188px">
+        <div class="ph"><h3>碳资产管理</h3></div>
+        <div class="pb" style="padding:10px 12px">
+          <div class="duo" style="grid-template-columns:1fr 1fr">
+            <div><b class="num" style="font-size:16px">6,428</b><small>剩余配额 tCO₂e</small></div>
+            <div><b class="num" style="font-size:16px;color:var(--gn)">-12.6%</b><small>同比降幅</small></div>
+          </div>
+          <div class="budget">
+            <div class="budget-top"><span>CCER 抵消量</span><b>1,280 t</b></div>
+            <div class="track"><i style="width:54%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 智慧物流 ================= -->
+  <section class="view" id="view-logistics">
+    <div class="col" style="grid-column:1 / span 2">
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>月台作业实时状态</h3><span class="sub">12 个月台 · 装卸中 5 / 待入 3 / 空闲 4</span></div>
+        <div class="pb" style="padding:10px">
+          <div class="dock-grid" id="dockGrid"></div>
+        </div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>园区车辆排队与调度</h3><span class="tag am">平均等待 12 min</span></div>
+        <div class="pb" style="padding:4px 10px 10px">
+          <table>
+            <thead><tr><th>车牌 / 单号</th><th>类型</th><th>目标月台</th><th>状态</th><th>等待</th><th>预约时段</th><th style="width:120px">进度</th></tr></thead>
+            <tbody id="vehBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 176px">
+        <div class="ph"><h3>海关通关 / 卡口流水线</h3><span class="sub">单证一次申报 · 智能验放</span></div>
+        <div class="pb" style="padding:8px 6px 4px">
+          <div class="pipe">
+            <div class="step"><div class="dot">01</div><div class="nm">预约申报</div><div class="sm">38 单</div></div>
+            <div class="step"><div class="dot">02</div><div class="nm">车牌识别</div><div class="sm">99.6%</div></div>
+            <div class="step"><div class="dot">03</div><div class="nm">机检查验</div><div class="sm">12 单</div></div>
+            <div class="step"><div class="dot">04</div><div class="nm">机器人掏箱</div><div class="sm">4 单</div></div>
+            <div class="step"><div class="dot">05</div><div class="nm">放行入场</div><div class="sm">22 单</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="grid-column:3">
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>仓储容量</h3></div>
+        <div class="pb" style="padding:10px 12px">
+          <div class="budget" style="margin-top:0">
+            <div class="budget-top"><span>立体库 A · 12,400 托</span><b>86.4%</b></div>
+            <div class="track am"><i style="width:86.4%"></i></div>
+            <div class="budget-top" style="margin-top:9px"><span>冷链库 B · 6,800 托</span><b>71.2%</b></div>
+            <div class="track"><i style="width:71.2%"></i></div>
+            <div class="budget-top" style="margin-top:9px"><span>跨境监管仓 · 3,200 托</span><b>48.9%</b></div>
+            <div class="track"><i style="width:48.9%"></i></div>
+            <div class="budget-top" style="margin-top:9px"><span>月台缓冲区 · 96 位</span><b class="hl">22.9%</b></div>
+            <div class="track"><i style="width:22.9%"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>作业效率</h3><span class="sub">近 1h</span></div>
+        <div class="pb"><div class="cv-box" style="min-height:130px"><canvas id="cv-eff"></canvas></div></div>
+      </div>
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>当前瓶颈</h3></div>
+        <div class="pb" style="padding:10px 12px">
+          <ul class="feed">
+            <li class="w"><span class="d"></span><span class="m">月台 07 装卸超时 18min，已触发增派 AGV</span></li>
+            <li class="w"><span class="d"></span><span class="m">冷链库 B 3 号巷道拥堵，等待 3 台</span></li>
+            <li class="g"><span class="d"></span><span class="m">立体库 A 双伸位优化生效，吞吐 +6.2%</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 具身云控 ================= -->
+  <section class="view" id="view-cloud">
+    <div class="col" style="flex:0 0 340px">
+      <div class="panel grow">
+        <div class="ph"><h3>具身智能体集群</h3><span class="sub" id="rbtCount">58 台</span></div>
+        <div class="pb" style="padding:9px">
+          <ul class="rbt-list" id="rbtList"></ul>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>云控链路指标</h3></div>
+        <div class="pb" style="padding:10px">
+          <div class="kpi-grid">
+            <div class="kpi gn"><small>端到端时延</small><b>38<i>ms</i></b></div>
+            <div class="kpi cy"><small>指令成功率</small><b>99.97<i>%</i></b></div>
+            <div class="kpi"><small>视频回传</small><b>1080p<i>·25fps</i></b></div>
+            <div class="kpi am"><small>丢包率</small><b>0.03<i>%</i></b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="grid-column:2 / span 2">
+      <div class="panel grow">
+        <div class="ph"><h3>云 · 边 · 端 三级控制拓扑</h3><span class="sub">5G 专网 + 边缘 MEC 节点 ×3</span></div>
+        <div class="pb flush"><div class="topo-wrap"><svg id="topo" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+      </div>
+      <div class="panel" style="flex:0 0 272px">
+        <div class="ph"><h3>任务调度队列</h3><span class="tag">实时派发</span></div>
+        <div class="pb" style="padding:4px 10px 10px">
+          <table>
+            <thead><tr><th>任务 ID</th><th>类型</th><th>执行体</th><th>目标点</th><th>状态</th><th>耗时</th><th style="width:110px">进度</th></tr></thead>
+            <tbody id="taskBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="flex:0 0 300px;grid-column:4">
+      <div class="panel grow">
+        <div class="ph"><h3>遥操作接管</h3><span class="tag rd">待命</span></div>
+        <div class="pb" style="padding:10px">
+          <div style="position:relative;border:1px solid rgba(61,196,255,.25);border-radius:5px;flex:1;min-height:190px;overflow:hidden;
+            background:repeating-linear-gradient(0deg,rgba(61,196,255,.05) 0 1px,transparent 1px 3px),
+                       radial-gradient(circle at 50% 55%,rgba(61,220,255,.18),rgba(6,14,24,.92) 72%)">
+            <i style="position:absolute;left:7px;top:7px;width:13px;height:13px;border-left:1px solid #3ddcff;border-top:1px solid #3ddcff;opacity:.65"></i>
+            <i style="position:absolute;right:7px;top:7px;width:13px;height:13px;border-right:1px solid #3ddcff;border-top:1px solid #3ddcff;opacity:.65"></i>
+            <i style="position:absolute;left:7px;bottom:26px;width:13px;height:13px;border-left:1px solid #3ddcff;border-bottom:1px solid #3ddcff;opacity:.65"></i>
+            <i style="position:absolute;right:7px;bottom:26px;width:13px;height:13px;border-right:1px solid #3ddcff;border-bottom:1px solid #3ddcff;opacity:.65"></i>
+            <div style="position:absolute;left:0;right:0;top:38%;height:1px;background:linear-gradient(90deg,transparent,rgba(61,220,255,.55),transparent);opacity:.5"></div>
+            <div style="position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;
+              border:1px solid rgba(61,220,255,.45);border-radius:50%"></div>
+            <div style="position:absolute;left:50%;top:50%;width:2px;height:2px;margin:-1px 0 0 -1px;background:var(--cy);box-shadow:0 0 8px var(--cy)"></div>
+            <div style="position:absolute;left:50%;top:50%;margin:-6px 0 0 -34px;font-size:8px;color:#7fdcff;
+              font-family:ui-monospace,Menlo,monospace;letter-spacing:.5px">TARGET LOCK</div>
+            <div style="position:absolute;right:9px;top:30px;text-align:right;font-size:8px;color:#4d7f9c;
+              font-family:ui-monospace,Menlo,monospace;line-height:1.9">
+              <div>IMU <span style="color:#8fe6ff">99.2%</span></div>
+              <div>LiDAR <span style="color:#8fe6ff">30Hz</span></div>
+              <div>5G <span style="color:#8fe6ff">-62dBm</span></div>
+            </div>
+            <div style="position:absolute;left:9px;top:30px;font-size:8px;color:var(--rd);
+              font-family:ui-monospace,Menlo,monospace">● REC 00:14:28</div>
+            <div style="position:absolute;left:0;right:0;bottom:0;padding:4px 8px;display:flex;justify-content:space-between;
+              background:linear-gradient(180deg,transparent,rgba(4,12,20,.9));font-size:8.5px;color:#7fdcff;
+              font-family:ui-monospace,Menlo,monospace">
+              <span>CAM-04 · 冷链库 B</span><span>FOV 78° · 1.2 m/s</span>
+            </div>
+          </div>
+          <div class="duo" style="margin-top:10px;grid-template-columns:1fr 1fr">
+            <div style="padding:8px"><b class="num" style="font-size:13px">0.42</b><small style="font-size:9.5px">操控杆 X</small></div>
+            <div style="padding:8px"><b class="num" style="font-size:13px">-0.18</b><small style="font-size:9.5px">操控杆 Y</small></div>
+          </div>
+          <div style="margin-top:9px;font-size:10px;color:#6a8199;line-height:1.7">
+            <div>当前选中：<span class="hl">巡检犬-04</span></div>
+            <div>安全护栏：<span class="hl-g">已启用 · 0.8m 减速区</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 124px">
+        <div class="ph"><h3>接管与安全事件</h3><span class="tag gn">护栏正常</span></div>
+        <div class="pb" style="padding:8px 12px">
+          <ul class="feed" style="font-size:10.5px;gap:5px">
+            <li class="w"><span class="d"></span><span class="m">AGV-18 进入人行通道减速区</span></li>
+            <li class="g"><span class="d"></span><span class="m">远程接管 ARM-11 已完成确认</span></li>
+            <li><span class="d"></span><span class="m">D-04 视觉里程计重定位成功</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 仿真测试 ================= -->
+  <section class="view" id="view-sim">
+    <div class="col" style="grid-column:1 / span 2">
+      <div class="panel grow">
+        <div class="ph"><h3>垂类场景库</h3><span class="sub" id="sceneCount">32 个场景 · 4 大垂类</span></div>
+        <div class="pb" style="padding:10px">
+          <div class="scene-grid" id="sceneGrid"></div>
+        </div>
+      </div>
+      <div class="panel" style="flex:0 0 132px">
+        <div class="ph"><h3>虚实结合数据管线</h3><span class="sub">实采 → 重建 → 场景 → 仿真 → 回灌</span></div>
+        <div class="pb" style="padding:6px 6px 2px">
+          <div class="pipe">
+            <div class="step"><div class="dot">◉</div><div class="nm">场景实采</div><div class="sm">8500 帧/日</div></div>
+            <div class="step"><div class="dot">◎</div><div class="nm">3DGS 重建</div><div class="sm">COLMAP→Brush</div></div>
+            <div class="step"><div class="dot">◈</div><div class="nm">场景库</div><div class="sm">32 组资产</div></div>
+            <div class="step"><div class="dot">▣</div><div class="nm">仿真测试</div><div class="sm">12 组运行</div></div>
+            <div class="step"><div class="dot">↺</div><div class="nm">实车回灌</div><div class="sm">一致性 94.2%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="grid-column:3">
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>仿真测试执行</h3><span class="tag gn">12 组运行中</span></div>
+        <div class="pb" style="padding:10px 12px">
+          <div class="duo" style="grid-template-columns:1fr 1fr 1fr">
+            <div style="padding:8px"><b class="num" style="font-size:15px">1,842</b><small style="font-size:9.5px">用例总数</small></div>
+            <div style="padding:8px"><b class="num" style="font-size:15px;color:var(--gn)">96.4%</b><small style="font-size:9.5px">通过率</small></div>
+            <div style="padding:8px"><b class="num" style="font-size:15px;color:var(--am)">66</b><small style="font-size:9.5px">待修复</small></div>
+          </div>
+          <div class="budget">
+            <div class="budget-top"><span>夜间回归 · Batch #2214</span><b>68%</b></div>
+            <div class="track"><i style="width:68%"></i></div>
+            <div class="budget-top" style="margin-top:9px"><span>海关查验场景集</span><b>100%</b></div>
+            <div class="track"><i style="width:100%"></i></div>
+            <div class="budget-top" style="margin-top:9px"><span>长尾场景挖掘</span><b class="hl">41%</b></div>
+            <div class="track am"><i style="width:41%"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel grow">
+        <div class="ph"><h3>虚实一致性</h3><span class="sub">仿真 vs 实车</span></div>
+        <div class="pb"><div class="cv-box" style="min-height:120px"><canvas id="cv-sim"></canvas></div></div>
+      </div>
+      <div class="panel" style="flex:0 0 auto">
+        <div class="ph"><h3>最近失败用例</h3></div>
+        <div class="pb" style="padding:10px 12px">
+          <ul class="feed">
+            <li class="e"><span class="d"></span><span class="m">T-1841 冷链地面湿滑 · 抓取滑移超阈</span></li>
+            <li class="e"><span class="d"></span><span class="m">T-1836 海关机检遮挡 · 视觉误判</span></li>
+            <li class="w"><span class="d"></span><span class="m">T-1829 月台强光干扰 · 重试通过</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   ZCEL · 零碳智慧物流具身智能平台  Demo Engine
+   ========================================================= */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rnd = (a,b) => a + Math.random()*(b-a);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+/* ---------- 时钟 ---------- */
+function tickClock(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const el = $('#clock'); if(el) el.textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const kt = $('#kpiTime'); if(kt) kt.textContent = `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+tickClock(); setInterval(tickClock,1000);
+
+/* ---------- canvas 基础设施 ---------- */
+function cv2d(id){
+  const cv = document.getElementById(id);
+  if(!cv) return null;
+  const r = cv.getBoundingClientRect();
+  if(r.width < 4 || r.height < 4) return null;
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(d,0,0,d,0,0);
+  ctx.clearRect(0,0,r.width,r.height);
+  return {ctx, w:r.width, h:r.height};
+}
+
+/* 环形图 */
+function drawDonut(id, data, center, sub){
+  const c = cv2d(id); if(!c) return;
+  const {ctx,w,h} = c;
+  const cx = w/2, cy = h/2, R = Math.min(w,h)/2 - 6, IR = R*0.64;
+  const total = data.reduce((s,x)=>s+x.v,0);
+  let a = -Math.PI/2;
+  data.forEach(d=>{
+    const ang = d.v/total*Math.PI*2;
+    ctx.beginPath();
+    ctx.arc(cx,cy,R,a,a+ang-0.045);
+    ctx.arc(cx,cy,IR,a+ang-0.045,a,true);
+    ctx.closePath();
+    ctx.fillStyle = d.c; ctx.fill();
+    ctx.shadowColor = d.c; ctx.shadowBlur = 12; ctx.fill(); ctx.shadowBlur = 0;
+    a += ang;
+  });
+  ctx.textAlign='center';
+  ctx.fillStyle='#eafaff';
+  ctx.font='600 21px ui-monospace,SF Mono,Menlo,monospace';
+  ctx.fillText(center, cx, cy+4);
+  ctx.fillStyle='#6a8199';
+  ctx.font='9.5px -apple-system,"PingFang SC",sans-serif';
+  ctx.fillText(sub, cx, cy+19);
+}
+
+/* 折线 / 面积图 */
+function drawTrend(id, series, opts){
+  const c = cv2d(id); if(!c) return;
+  opts = opts || {};
+  const {ctx,w,h} = c;
+  const pad = {l:36,r:10,t:12,b:20};
+  const gw = w-pad.l-pad.r, gh = h-pad.t-pad.b;
+  const n = series[0].data.length;
+  const all = series.flatMap(s=>s.data);
+  const max = opts.max != null ? opts.max : Math.max(...all)*1.12;
+  const min = opts.min != null ? opts.min : Math.min(0, Math.min(...all)*0.9);
+
+  ctx.font='9px ui-monospace,Menlo,monospace';
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let i=0;i<=4;i++){
+    const y = pad.t + gh*i/4;
+    ctx.strokeStyle = i===4 ? 'rgba(61,196,255,.22)' : 'rgba(61,196,255,.075)';
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+gw,y); ctx.stroke();
+    ctx.fillStyle='#4d7f9c';
+    const v = max-(max-min)*i/4;
+    ctx.fillText(v>=1000 ? (v/1000).toFixed(1)+'k' : Math.round(v), pad.l-7, y);
+  }
+  const px = i => pad.l + gw*i/(n-1);
+  const py = v => pad.t + gh*(1-(v-min)/(max-min));
+
+  series.forEach(s=>{
+    if(s.fill){
+      const g = ctx.createLinearGradient(0,pad.t,0,pad.t+gh);
+      g.addColorStop(0, s.fill); g.addColorStop(1,'rgba(10,20,32,0)');
+      ctx.beginPath(); ctx.moveTo(px(0), py(s.data[0]));
+      s.data.forEach((v,i)=>ctx.lineTo(px(i),py(v)));
+      ctx.lineTo(px(n-1), pad.t+gh); ctx.lineTo(px(0), pad.t+gh);
+      ctx.closePath(); ctx.fillStyle=g; ctx.fill();
+    }
+    ctx.beginPath();
+    s.data.forEach((v,i)=> i ? ctx.lineTo(px(i),py(v)) : ctx.moveTo(px(i),py(v)));
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.dash ? 1 : 1.9;
+    ctx.setLineDash(s.dash ? [4,3] : []);
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.shadowColor = s.color; ctx.shadowBlur = s.dash ? 0 : 9;
+    ctx.stroke();
+    ctx.shadowBlur = 0; ctx.setLineDash([]);
+    if(s.dot){
+      s.data.forEach((v,i)=>{
+        if(i%6!==0) return;
+        ctx.beginPath(); ctx.arc(px(i),py(v),2.2,0,7);
+        ctx.fillStyle='#061019'; ctx.fill();
+        ctx.strokeStyle=s.color; ctx.lineWidth=1.4; ctx.stroke();
+      });
+    }
+  });
+
+  if(opts.labels){
+    ctx.fillStyle='#4d7f9c'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.font='9px ui-monospace,Menlo,monospace';
+    const maxLab = Math.max(3, Math.floor(gw/52));
+    const step = Math.max(1, Math.ceil(n/maxLab));
+    opts.labels.forEach((l,i)=>{ if(i%step===0) ctx.fillText(l, px(i), pad.t+gh+6); });
+  }
+}
+
+/* 柱状图 */
+function drawBars(id, items){
+  const c = cv2d(id); if(!c) return;
+  const {ctx,w,h} = c;
+  const pad = {l:6,r:6,t:16,b:24};
+  const max = Math.max(...items.map(i=>i.v));
+  const bw = (w-pad.l-pad.r)/items.length;
+  items.forEach((it,i)=>{
+    const x = pad.l + bw*i + bw*0.26, wid = bw*0.48;
+    const bh = Math.max(2,(h-pad.t-pad.b)*it.v/max);
+    const y = h-pad.b-bh;
+    const g = ctx.createLinearGradient(0,y,0,h-pad.b);
+    g.addColorStop(0, it.c || '#3ddcff');
+    g.addColorStop(1, hexA(it.c||'#3ddcff', .18));
+    ctx.fillStyle = g; ctx.fillRect(x,y,wid,bh);
+    ctx.fillStyle = it.c || '#3ddcff'; ctx.fillRect(x,y-2,wid,2);
+    ctx.textAlign='center';
+    ctx.fillStyle='#cfe3f5'; ctx.font='9.5px ui-monospace,Menlo,monospace';
+    ctx.fillText(it.v>=1000?(it.v/1000).toFixed(1)+'k':it.v, x+wid/2, y-8);
+    ctx.fillStyle='#6a8199'; ctx.font='9.5px -apple-system,"PingFang SC",sans-serif';
+    ctx.textBaseline='top';
+    ctx.fillText(it.n, x+wid/2, h-pad.b+6);
+  });
+}
+function hexA(hex,a){
+  const n = parseInt(hex.slice(1),16);
+  return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`;
+}
+
+/* ---------- 数据层 ---------- */
+const HOURS = Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+':00');
+function loadAt(i){ return 1650 + 620*Math.sin((i-7)/15*Math.PI) + (i>7&&i<21?520:120) + rnd(-70,70); }
+function pvAt(i){ return i<6||i>19 ? 0 : 1350*Math.sin((i-6)/13*Math.PI) + rnd(-40,40); }
+const LOAD_24 = HOURS.map((_,i)=>Math.round(loadAt(i)));
+const PV_24   = HOURS.map((_,i)=>Math.round(pvAt(i)));
+const CARBON_24 = LOAD_24.map((v,i)=>Math.round(v*0.42*(1-PV_24[i]/(LOAD_24[i]+1)*0.62)/10)/10);
+const BASE_24   = LOAD_24.map((v,i)=>Math.round(v*0.52/10)/10);
+
+/* ---------- 事件流 ---------- */
+const EVENTS = [
+  ['g','立体库 A 3 号巷道 AGV-12 完成任务回充'],
+  ['','月台 05 车辆入场，车牌 沪B·7F21 已放行'],
+  ['g','光伏阵列出力 1,240 kW，储能转入充电态'],
+  ['w','冷链库 B 温度偏差 +0.6℃，已启动补偿'],
+  ['','海关查验机器人 CB-02 开始掏箱作业'],
+  ['g','AGV 波谷充电策略执行，负荷下移 380 kWh'],
+  ['e','月台 07 装卸超时 18min，已触发增派'],
+  ['','巡检犬 D-04 完成东区管廊巡检，无异常'],
+  ['g','综合能耗较基准下降 8.4%，碳排强度 0.64'],
+  ['w','4 号分拣线缓存区接近满位（92%）'],
+];
+function nowStr(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function pushEvent(cls, msg){
+  const ul = $('#feed'); if(!ul) return;
+  const li = document.createElement('li');
+  if(cls) li.className = cls;
+  li.innerHTML = `<span class="t">${nowStr()}</span><span class="d"></span><span class="m">${msg}</span>`;
+  ul.prepend(li);
+  while(ul.children.length > 7) ul.lastChild.remove();
+}
+function seedFeed(){
+  const ul = $('#feed'); if(!ul) return;
+  ul.innerHTML = '';
+  EVENTS.slice(0,7).forEach(e=>pushEvent(e[0], e[1]));
+}
+let evtIdx = 5;
+setInterval(()=>{ pushEvent(EVENTS[evtIdx%EVENTS.length][0], EVENTS[evtIdx%EVENTS.length][1]); evtIdx++; }, 5200);
+
+/* ---------- 全景驾驶舱绘制 ---------- */
+const MIX = [
+  {n:'市电', v:48.6, c:'#3ddcff'},
+  {n:'分布式光伏', v:38.2, c:'#3dffb0'},
+  {n:'储能放电', v:8.4, c:'#ffc247'},
+  {n:'柴发备用', v:4.8, c:'#9d8bff'},
+];
+const SCOPE = [
+  {n:'范围一 · 移动源/冷媒', v:22, c:'#ffc247'},
+  {n:'范围二 · 外购电', v:58, c:'#3ddcff'},
+  {n:'范围三 · 运输/包装', v:20, c:'#9d8bff'},
+];
+function drawOverview(){
+  drawDonut('cv-mix', MIX, '38.2', '绿电占比 %');
+  const lg = $('#mixLegend');
+  if(lg){
+    lg.innerHTML = MIX.map(m=>`<li><i style="background:${m.c};box-shadow:0 0 6px ${m.c}"></i>${m.n}<b>${m.v}%</b></li>`).join('');
+  }
+  drawTrend('cv-trend', [
+    {data:CARBON_24, color:'#3ddcff', fill:'rgba(61,220,255,.30)', dot:true},
+    {data:BASE_24, color:'#ff5d6c', dash:true},
+  ], {labels:HOURS, min:0});
+}
+
+function drawCarbon(){
+  drawBars('cv-cat', [
+    {n:'冷链', v:9860, c:'#3ddcff'},
+    {n:'分拣线', v:8420, c:'#3dffb0'},
+    {n:'AGV充电', v:7240, c:'#4fd0e8'},
+    {n:'空压', v:6180, c:'#9d8bff'},
+    {n:'照明', v:4360, c:'#ffc247'},
+    {n:'办公', v:4160, c:'#7fa8c0'},
+    {n:'其他', v:2640, c:'#5d8299'},
+  ]);
+  drawTrend('cv-load', [
+    {data:LOAD_24, color:'#3ddcff', fill:'rgba(61,220,255,.26)', dot:true},
+    {data:PV_24, color:'#3dffb0', fill:'rgba(61,255,176,.18)'},
+  ], {labels:HOURS, min:0});
+  drawDonut('cv-scope', SCOPE, '18.4', 'tCO₂e / 日');
+  const sl = $('#scopeLegend');
+  if(sl) sl.innerHTML = SCOPE.map(m=>`<li><i style="background:${m.c};box-shadow:0 0 6px ${m.c}"></i>${m.n}<b>${m.v}%</b></li>`).join('');
+
+  const tb = $('#zoneTable tbody');
+  if(tb && !tb.dataset.done){
+    const rows = [
+      ['冷链仓库 B', 22400, 9860, 0.44, 63],
+      ['自动化立体库 A', 31200, 8420, 0.27, 48],
+      ['分拣中心', 18600, 7240, 0.39, 71],
+      ['能源站 / 光伏', 9800, -1240, -0.13, 12],
+      ['海关查验中心', 14200, 4180, 0.29, 52],
+      ['综合办公楼', 8600, 2640, 0.31, 44],
+      ['月台作业区', 5400, 1120, 0.21, 38],
+      ['园区道路照明', 6200, 860, 0.14, 26],
+    ];
+    tb.innerHTML = rows.map(r=>{
+      const col = r[3] < 0 ? 'var(--gn)' : r[4] > 65 ? 'var(--rd)' : r[4] > 50 ? 'var(--am)' : 'var(--cy)';
+      return `<tr><td>${r[0]}</td><td class="num">${fmt(r[1])}</td><td class="num">${fmt(r[2])}</td>
+        <td class="num" style="color:${col}">${r[3].toFixed(2)}</td>
+        <td><div class="bar-cell"><div class="track" style="height:5px"><i style="width:${r[4]}%;background:${col};box-shadow:0 0 8px ${col}"></i></div>
+        <span class="num" style="font-size:10px;color:#6a8199">${r[4]}</span></div></td></tr>`;
+    }).join('');
+    tb.dataset.done = '1';
+  }
+}
+
+/* =========================================================
+   BIM 园区数字孪生 · 等距投影渲染器
+   ========================================================= */
+const BIM = { S:1.6, heat:true, agv:true, robot:true };
+
+function proj(x,y,z){
+  const S = BIM.S;
+  return [ (x-y)*0.866*S, (x+y)*0.5*S - z*S ];
+}
+function pts2str(pts){ return pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' '); }
+
+const BUILDINGS = [
+  {n:'自动化立体库 A', s:'AS/RS-A',  x:12, y:14, w:40, d:26, h:19, eu:58, robot:14, area:31200, kwh:8420},
+  {n:'冷链仓库 B',      s:'COLD-B',  x:60, y:16, w:30, d:24, h:15, eu:92, robot:8,  area:22400, kwh:9860},
+  {n:'海关查验中心',    s:'CUSTOMS', x:18, y:54, w:26, d:20, h:12, eu:46, robot:6,  area:14200, kwh:4180},
+  {n:'分拣中心',        s:'SORTING', x:52, y:56, w:34, d:22, h:13, eu:74, robot:20, area:18600, kwh:7240},
+  {n:'综合办公楼',      s:'HQ',      x:98, y:38, w:16, d:16, h:22, eu:34, robot:2,  area:8600,  kwh:2640},
+  {n:'能源站 · 光储',   s:'ENERGY',  x:96, y:70, w:18, d:18, h:8,  eu:6,  robot:1,  area:9800,  kwh:-1240},
+  {n:'充电车棚',        s:'CHARGE',  x:12, y:86, w:32, d:12, h:6,  eu:52, robot:0,  area:3200,  kwh:2860},
+  {n:'月台作业区',      s:'DOCK',    x:52, y:86, w:38, d:10, h:5,  eu:28, robot:7,  area:5400,  kwh:1120},
+];
+const AGV_PATHS = [
+  [[2,46],[44,46],[44,10],[50,10]],
+  [[44,46],[44,80],[50,80]],
+  [[48,2],[48,46],[112,46]],
+  [[20,52],[44,52],[44,90]],
+];
+const ROBOT_PTS = [[28,48],[38,50],[70,50],[88,52],[30,84],[62,90],[92,52],[22,68],[76,88],[46,62],[104,86],[66,44]];
+
+function bColor(eu, face){
+  const h = BIM.heat ? 195 - 1.85*eu : 206;
+  const light = face==='top' ? (BIM.heat?44:30) : face==='right' ? (BIM.heat?26:17) : (BIM.heat?17:11);
+  const sat = face==='top' ? 60 : 54;
+  return `hsl(${h},${BIM.heat?sat:30}%,${light}%)`;
+}
+function bHue(eu){ return 200 - 2.05*eu; }
+
+function renderBIM(){
+  const svg = document.getElementById('bim');
+  if(!svg) return;
+  svg.setAttribute('viewBox','-182 -32 364 246');
+  let o = '';
+
+  o += `<defs>
+    <filter id="glow" x="-250%" y="-250%" width="600%" height="600%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1c2c"/><stop offset="1" stop-color="#06101b"/>
+    </linearGradient>
+  </defs>`;
+
+  /* 地面 */
+  const g0 = [proj(0,0,0), proj(120,0,0), proj(120,120,0), proj(0,120,0)];
+  o += `<polygon points="${pts2str(g0)}" fill="url(#gnd)" stroke="rgba(61,220,255,.30)" stroke-width="1"/>`;
+
+  /* 网格 */
+  for(let i=10;i<120;i+=20){
+    o += `<line x1="${proj(i,0,0)[0].toFixed(1)}" y1="${proj(i,0,0)[1].toFixed(1)}" x2="${proj(i,120,0)[0].toFixed(1)}" y2="${proj(i,120,0)[1].toFixed(1)}" stroke="rgba(61,220,255,.09)" stroke-width=".7"/>`;
+    o += `<line x1="${proj(0,i,0)[0].toFixed(1)}" y1="${proj(0,i,0)[1].toFixed(1)}" x2="${proj(120,i,0)[0].toFixed(1)}" y2="${proj(120,i,0)[1].toFixed(1)}" stroke="rgba(61,220,255,.09)" stroke-width=".7"/>`;
+  }
+  /* 主干道 */
+  [[[0,46],[120,46]],[[48,0],[48,120]]].forEach(r=>{
+    const a = proj(r[0][0],r[0][1],0.05), b = proj(r[1][0],r[1][1],0.05);
+    o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(61,220,255,.10)" stroke-width="10" stroke-linecap="round"/>`;
+    o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="rgba(61,220,255,.16)" stroke-width=".7" stroke-dasharray="6 6"/>`;
+  });
+
+  /* AGV 路径 */
+  if(BIM.agv){
+    AGV_PATHS.forEach((path,i)=>{
+      const d = 'M ' + path.map(p=>{ const q = proj(p[0],p[1],0.5); return q[0].toFixed(1)+' '+q[1].toFixed(1); }).join(' L ');
+      const dur = 9 + i*2.5;
+      o += `<path d="${d}" fill="none" stroke="rgba(61,255,176,.30)" stroke-width="1.1" stroke-dasharray="4 7" stroke-linecap="round">
+        <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="1.8s" repeatCount="indefinite"/></path>`;
+      o += `<path id="ap${i}" d="${d}" fill="none" stroke="none"/>`;
+      o += `<circle r="2.4" fill="#3dffb0" filter="url(#glow)">
+        <animateMotion dur="${dur}s" repeatCount="indefinite"><mpath href="#ap${i}"/></animateMotion></circle>`;
+      o += `<circle r="4" fill="none" stroke="rgba(61,255,176,.45)" stroke-width=".9">
+        <animateMotion dur="${dur}s" repeatCount="indefinite"><mpath href="#ap${i}"/></animateMotion>
+        <animate attributeName="r" values="3;7;3" dur="1.6s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".55;0;.55" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    });
+  }
+
+  /* 建筑（远 → 近 画家算法） */
+  const sorted = BUILDINGS.map((b,i)=>({b,i})).sort((p,q)=>
+    (p.b.x+p.b.w/2+p.b.y+p.b.d/2) - (q.b.x+q.b.w/2+q.b.y+q.b.d/2));
+
+  sorted.forEach(({b,i})=>{
+    const {x,y,w,d,h,eu} = b;
+    const T = [proj(x,y,h), proj(x+w,y,h), proj(x+w,y+d,h), proj(x,y+d,h)];
+    const Rf = [proj(x+w,y,h), proj(x+w,y+d,h), proj(x+w,y+d,0), proj(x+w,y,0)];
+    const Lf = [proj(x,y+d,h), proj(x+w,y+d,h), proj(x+w,y+d,0), proj(x,y+d,0)];
+    const st = `stroke="hsl(${bHue(eu)},92%,64%)" stroke-width=".55" stroke-opacity=".55"`;
+
+    o += `<g data-b="${i}" style="cursor:pointer">`;
+    /* 底部投影阴影 */
+    const sh = [proj(x+2,y+d,0), proj(x+w+2,y+d,0), proj(x+w+4,y+d+5,0), proj(x+4,y+d+5,0)];
+    o += `<polygon points="${pts2str(sh)}" fill="rgba(0,0,0,.45)" filter="url(#soft)" opacity=".7"/>`;
+    o += `<polygon points="${pts2str(Lf)}" fill="${bColor(eu,'left')}" ${st}/>`;
+    o += `<polygon points="${pts2str(Rf)}" fill="${bColor(eu,'right')}" ${st}/>`;
+    o += `<polygon points="${pts2str(T)}" fill="${bColor(eu,'top')}" ${st}/>`;
+
+    /* 楼层线 */
+    if(h >= 10){
+      for(let z=3; z<h-1; z+=3.2){
+        const a = proj(x+w,y,z), c = proj(x+w,y+d,z);
+        o += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${c[0].toFixed(1)}" y2="${c[1].toFixed(1)}" stroke="rgba(180,240,255,.13)" stroke-width=".5"/>`;
+      }
+    }
+    /* 屋顶装饰 */
+    const tcx = proj(x+w/2, y+d/2, h);
+    if(b.eu > 60){
+      o += `<circle cx="${tcx[0].toFixed(1)}" cy="${tcx[1].toFixed(1)}" r="2.6" fill="none" stroke="hsl(${bHue(eu)},95%,70%)" stroke-width=".7" opacity=".9">
+        <animate attributeName="opacity" values=".25;1;.25" dur="2s" repeatCount="indefinite"/></circle>`;
+    }
+    if(b.s === 'ENERGY'){
+      for(let k=0;k<4;k++){
+        const px = x+3+k*4, py = y+3;
+        const a = proj(px,py,h+0.4), c = proj(px+3,py+3,h+0.4);
+        o += `<polygon points="${pts2str([a,c,proj(px+3,py+9,h+0.4),proj(px,py+9,h+0.4)])}" fill="rgba(61,255,176,.55)" stroke="rgba(61,255,176,.9)" stroke-width=".4"/>`;
+      }
+    }
+    /* 标签 */
+    o += `<text x="${tcx[0].toFixed(1)}" y="${(tcx[1]-6).toFixed(1)}" text-anchor="middle"
+      font-size="6" font-family="ui-monospace,Menlo,monospace" fill="#9fe8ff" opacity=".92"
+      style="paint-order:stroke;stroke:#04101c;stroke-width:1.8px">${b.s}</text>`;
+    o += `</g>`;
+  });
+
+  /* 机器人位姿 */
+  if(BIM.robot){
+    ROBOT_PTS.forEach((p,k)=>{
+      const q = proj(p[0],p[1],0.6);
+      const col = k%3===0 ? '#ffc247' : k%3===1 ? '#3dffb0' : '#3ddcff';
+      o += `<g>
+        <circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.8" fill="${col}" filter="url(#glow)"/>
+        <circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2" fill="none" stroke="${col}" stroke-width=".8">
+          <animate attributeName="r" values="2;7;2" dur="${2.4+k%3*0.5}s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".8;0;.8" dur="${2.4+k%3*0.5}s" repeatCount="indefinite"/>
+        </circle></g>`;
+    });
+  }
+
+  svg.innerHTML = o;
+  bindBIMHover(svg);
+}
+
+function bindBIMHover(svg){
+  const wrap = document.getElementById('bim-wrap');
+  const tip = document.getElementById('bimTip');
+  svg.querySelectorAll('[data-b]').forEach(g=>{
+    g.addEventListener('mouseenter', ()=>{
+      const b = BUILDINGS[+g.dataset.b];
+      const carbon = (b.kwh>0 ? b.kwh*0.42/1000 : 0).toFixed(1);
+      tip.innerHTML = `<b>${b.n}</b>
+        <div><span class="k">建筑面积</span><span class="v">${fmt(b.area)} ㎡</span></div>
+        <div><span class="k">今日能耗</span><span class="v">${fmt(b.kwh)} kWh</span></div>
+        <div><span class="k">能耗强度</span><span class="v">${(b.kwh/b.area).toFixed(2)} kWh/㎡</span></div>
+        <div><span class="k">碳排</span><span class="v">${carbon} tCO₂e</span></div>
+        <div><span class="k">机器人在位</span><span class="v">${b.robot} 台</span></div>`;
+      tip.style.opacity = 1;
+      const r = g.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      let x = r.left + r.width/2 - wr.left;
+      x = clamp(x, 100, wr.width-100);
+      tip.style.left = x+'px';
+      tip.style.top = Math.max(150, r.top - wr.top + r.height*0.25)+'px';
+    });
+    g.addEventListener('mouseleave', ()=>{ tip.style.opacity = 0; });
+  });
+}
+
+/* 图层开关 */
+$$('.chip[data-layer]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const k = btn.dataset.layer;
+    BIM[k] = !BIM[k];
+    btn.classList.toggle('on', BIM[k]);
+    renderBIM();
+  });
+});
+
+/* =========================================================
+   智慧物流
+   ========================================================= */
+const DOCKS = [
+  ['01','busy','装卸中','沪B·7F21'],['02','busy','装卸中','浙A·2K88'],['03','free','空闲','—'],
+  ['04','wait','待入','粤B·9L30'],['05','busy','装卸中','苏E·4T62'],['06','free','空闲','—'],
+  ['07','wait','待入','沪C·1M77'],['08','busy','装卸中','皖A·6P15'],['09','free','空闲','—'],
+  ['10','wait','待入','沪D·3H08'],['11','busy','装卸中','浙B·8N41'],['12','free','空闲','—'],
+];
+function renderDocks(){
+  const el = document.getElementById('dockGrid'); if(!el) return;
+  el.innerHTML = DOCKS.map(d=>`
+    <div class="dock ${d[1]}">
+      <div class="no">DOCK ${d[0]}</div>
+      <div class="st">● ${d[2]}</div>
+      <div class="veh">${d[3]}</div>
+    </div>`).join('');
+}
+const VEHS = [
+  ['沪B·7F21 / BL-20261202-118','冷链厢车','05','装卸中','8 min','09:20-10:00',72,'gn'],
+  ['浙A·2K88 / BL-20261202-119','集装箱','02','装卸中','5 min','09:30-10:10',41,'gn'],
+  ['粤B·9L30 / BL-20261202-121','平板车','04','等待','18 min','10:00-10:40',0,'am'],
+  ['苏E·4T62 / BL-20261202-122','冷链厢车','05','已进场','12 min','09:45-10:25',88,'gn'],
+  ['沪C·1M77 / BL-20261202-124','危化品专车','07','等待','24 min','10:20-11:00',0,'rd'],
+  ['皖A·6P15 / BL-20261202-126','集装箱','08','装卸中','3 min','09:10-09:50',56,'gn'],
+  ['浙B·8N41 / BL-20261202-127','集装箱','11','装卸中','6 min','09:50-10:30',64,'gn'],
+  ['鲁B·3D66 / BL-20261202-129','冷藏车','03','预约中','—','10:40-11:20',0,'am'],
+  ['闽D·7Q12 / BL-20261202-131','集装箱','09','等待','9 min','10:10-10:50',0,'am'],
+  ['京A·5C09 / BL-20261202-115','高栏车','01','已离场','—','08:40-09:20',100,'gn'],
+];
+function renderVehs(){
+  const tb = document.getElementById('vehBody'); if(!tb) return;
+  tb.innerHTML = VEHS.map(v=>`
+    <tr>
+      <td style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${v[0]}</td>
+      <td>${v[1]}</td>
+      <td class="num">${v[2]}</td>
+      <td><span class="tag ${v[7]}">${v[3]}</span></td>
+      <td class="num" style="color:${v[4].includes('24')?'var(--rd)':'#b6d3e4'}">${v[4]}</td>
+      <td class="num" style="color:#6a8199">${v[5]}</td>
+      <td><div class="bar-cell"><div class="track" style="height:5px"><i style="width:${v[6]}%"></i></div>
+      <span class="num" style="font-size:10px;color:#6a8199">${v[6]}%</span></div></td>
+    </tr>`).join('');
+}
+function drawLogistics(){
+  drawBars('cv-eff', [
+    {n:'入库', v:186, c:'#3ddcff'},
+    {n:'出库', v:214, c:'#3dffb0'},
+    {n:'移库', v:96, c:'#4fd0e8'},
+    {n:'装卸', v:148, c:'#ffc247'},
+    {n:'查验', v:62, c:'#9d8bff'},
+    {n:'分拣', v:328, c:'#7fa8c0'},
+  ].map(x=>({n:x.n, v:x.v, c:x.c})));
+}
+
+/* =========================================================
+   具身云控
+   ========================================================= */
+const ROBOTS = [
+  {ic:'▣', n:'AGV-12', t:'重载叉车 · 立体库 A', b:86, sel:true},
+  {ic:'▣', n:'AGV-18', t:'重载叉车 · 立体库 A', b:64},
+  {ic:'◈', n:'CB-02',  t:'查验机械臂 · 海关卡口', b:92},
+  {ic:'▲', n:'D-04',   t:'巡检犬 · 东区管廊', b:41, low:true},
+  {ic:'●', n:'S-07',   t:'分拣机器人 · 分拣线 3', b:78},
+  {ic:'▣', n:'AGV-25', t:'冷链搬运 · 冷链库 B', b:55},
+  {ic:'◇', n:'ARM-11', t:'拆垛机械臂 · 月台 05', b:88},
+  {ic:'▲', n:'D-01',   t:'巡检犬 · 西区变电站', b:73},
+  {ic:'◈', n:'CB-05',  t:'查验机械臂 · 海关 2 号位', b:69},
+  {ic:'▣', n:'AGV-31', t:'重载叉车 · 立体库 A', b:47},
+];
+function renderRobots(){
+  const el = document.getElementById('rbtList'); if(!el) return;
+  el.innerHTML = ROBOTS.map((r,i)=>`
+    <li class="rbt ${r.sel?'sel':''}" data-i="${i}">
+      <span class="ic">${r.ic}</span>
+      <span><div class="nm">${r.n}</div><div class="sm">${r.t}</div></span>
+      <span class="bat ${r.low?'low':''}">${r.b}%</span>
+    </li>`).join('');
+  el.querySelectorAll('.rbt').forEach(li=>{
+    li.addEventListener('click', ()=>{
+      el.querySelectorAll('.rbt').forEach(x=>x.classList.remove('sel'));
+      li.classList.add('sel');
+    });
+  });
+}
+const TASKS = [
+  ['T-20481','整托搬运','AGV-12','A库-3-12','执行中',62,'gn','2m18s'],
+  ['T-20482','掏箱查验','CB-02','海关 2 号位','执行中',38,'gn','5m04s'],
+  ['T-20483','拆垛上料','ARM-11','月台 05','执行中',81,'gn','1m42s'],
+  ['T-20484','库内移库','AGV-25','B库-1-04','排队中',0,'am','—'],
+  ['T-20485','线体补料','S-07','分拣线 3','执行中',47,'gn','3m26s'],
+  ['T-20486','管廊巡检','D-04','东区 K2+300','执行中',73,'gn','11m08s'],
+];
+function renderTasks(){
+  const tb = document.getElementById('taskBody'); if(!tb) return;
+  tb.innerHTML = TASKS.map(t=>`
+    <tr>
+      <td class="num" style="color:#8fe6ff">${t[0]}</td>
+      <td>${t[1]}</td>
+      <td style="font-family:ui-monospace,Menlo,monospace;font-size:11px">${t[2]}</td>
+      <td style="color:#8fa9bb">${t[3]}</td>
+      <td><span class="tag ${t[6]}">${t[4]}</span></td>
+      <td class="num" style="color:#6a8199">${t[7]}</td>
+      <td><div class="bar-cell"><div class="track" style="height:5px"><i style="width:${t[5]}%"></i></div>
+      <span class="num" style="font-size:10px;color:#6a8199">${t[5]}%</span></div></td>
+    </tr>`).join('');
+}
+function renderTopo(){
+  const svg = document.getElementById('topo'); if(!svg) return;
+  svg.setAttribute('viewBox','0 0 720 340');
+  const nodes = [];
+  const cloud = {x:360, y:54, w:180, h:52};
+  const mecs = [
+    {cx:130, y:168, w:132, h:48, n:'MEC-01', d:'仓库区边缘节点'},
+    {cx:360, y:168, w:132, h:48, n:'MEC-02', d:'卡口区边缘节点'},
+    {cx:590, y:168, w:132, h:48, n:'MEC-03', d:'月台区边缘节点'},
+  ];
+  const botNames = ['AGV×24','ARM×18','巡检×6','查验×4','卡口×6','AGV×5','分拣×12','拆垛×6','巡检×3'];
+  const bots = [];
+  mecs.forEach((m,mi)=>{
+    for(let k=-1;k<=1;k++) bots.push({x:m.cx + k*64, n:botNames[mi*3+k+1]});
+  });
+  let o = `<defs>
+    <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(61,220,255,.22)"/><stop offset="1" stop-color="rgba(61,255,176,.10)"/>
+    </linearGradient>
+    <marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 z" fill="rgba(61,220,255,.8)"/>
+    </marker>
+  </defs>`;
+
+  /* 连线 */
+  mecs.forEach(m=>{
+    const x1 = cloud.x, y1 = cloud.y + cloud.h/2 + 2, x2 = m.cx, y2 = m.y - 2;
+    const mid = (y1+y2)/2;
+    o += `<path d="M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}" fill="none"
+      stroke="rgba(61,220,255,.35)" stroke-width="1.2" stroke-dasharray="5 5">
+      <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.5s" repeatCount="indefinite"/></path>`;
+  });
+  bots.forEach((b,i)=>{
+    const m = mecs[Math.floor(i/3)];
+    const x1 = m.cx, y1 = m.y + m.h + 2, x2 = b.x, y2 = 262;
+    const mid = (y1+y2)/2;
+    o += `<path d="M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}" fill="none"
+      stroke="rgba(61,255,176,.22)" stroke-width="1" stroke-dasharray="3 5">
+      <animate attributeName="stroke-dashoffset" from="0" to="-16" dur="${1.2+i*0.06}s" repeatCount="indefinite"/></path>`;
+  });
+
+  /* 云节点 */
+  o += `<g>
+    <rect x="${cloud.x-cloud.w/2}" y="${cloud.y-cloud.h/2}" width="${cloud.w}" height="${cloud.h}" rx="7"
+      fill="url(#cg)" stroke="rgba(61,220,255,.65)" stroke-width="1.2"/>
+    <rect x="${cloud.x-cloud.w/2}" y="${cloud.y-cloud.h/2}" width="${cloud.w}" height="${cloud.h}" rx="7"
+      fill="none" stroke="rgba(61,255,176,.35)" stroke-width=".6">
+      <animate attributeName="stroke-opacity" values=".1;.8;.1" dur="2.6s" repeatCount="indefinite"/></rect>
+    <text x="${cloud.x}" y="${cloud.y-6}" text-anchor="middle" font-size="14" font-weight="600"
+      fill="#eafaff" font-family="-apple-system,PingFang SC">云端具身大脑</text>
+    <text x="${cloud.x}" y="${cloud.y+13}" text-anchor="middle" font-size="9.5"
+      fill="#7fdcff" font-family="ui-monospace,Menlo">任务编排 · 场景推理 · 模型下发</text>
+    <text x="${cloud.x}" y="${cloud.y-34}" text-anchor="middle" font-size="9"
+      fill="#4d7f9c" font-family="ui-monospace,Menlo">CLOUD · K8s × 12 GPU 节点</text>
+  </g>`;
+
+  /* MEC */
+  mecs.forEach((m,i)=>{
+    const mx = m.cx - m.w/2;
+    o += `<g>
+      <rect x="${mx}" y="${m.y}" width="${m.w}" height="${m.h}" rx="5" fill="rgba(12,30,48,.95)"
+        stroke="rgba(61,220,255,.45)" stroke-width="1"/>
+      <rect x="${mx}" y="${m.y}" width="3" height="${m.h}" rx="1.5" fill="#3ddcff"/>
+      <text x="${mx+13}" y="${m.y+19}" font-size="11" fill="#d9f2ff" font-family="ui-monospace,Menlo">${m.n}</text>
+      <text x="${mx+13}" y="${m.y+33}" font-size="9" fill="#5d8299" font-family="-apple-system,PingFang SC">${m.d}</text>
+      <text x="${mx+m.w-10}" y="${m.y+19}" text-anchor="end" font-size="9" fill="#3dffb0" font-family="ui-monospace,Menlo">${18+i*4}ms</text>
+    </g>`;
+  });
+
+  /* 端侧 */
+  bots.forEach((b,i)=>{
+    const col = i%3===0 ? '#3ddcff' : i%3===1 ? '#3dffb0' : '#ffc247';
+    o += `<g>
+      <rect x="${b.x-26}" y="262" width="52" height="26" rx="4" fill="rgba(8,20,32,.92)"
+        stroke="${col}" stroke-opacity=".4" stroke-width=".9"/>
+      <circle cx="${b.x-17}" cy="275" r="2.2" fill="${col}">
+        <animate attributeName="opacity" values="1;.25;1" dur="${1.6+i*0.1}s" repeatCount="indefinite"/></circle>
+      <text x="${b.x+4}" y="278.5" text-anchor="middle" font-size="8.5" fill="#b6d3e4"
+        font-family="ui-monospace,Menlo">${b.n}</text>
+    </g>`;
+  });
+
+  o += `<text x="8" y="190" font-size="9" fill="#3d6480" font-family="ui-monospace,Menlo"
+    transform="rotate(-90 8 190)">5G 专网 · 切片 SLA 99.99%</text>`;
+
+  svg.innerHTML = o;
+}
+
+/* =========================================================
+   仿真测试
+   ========================================================= */
+const SCENES = [
+  {n:'海关智能查验',   e:'CUSTOMS-INSPECT', k:'海关', kc:'am', f:92, s:8, c:320, d:'集装箱机检判图与机器人掏箱协同，覆盖 8 类箱型遮挡'},
+  {n:'自动化立体库',   e:'AS/RS-STORAGE',   k:'仓储', kc:'cy', f:96, s:6, c:286, d:'双伸位堆垛机与库位调度，含 6 种巷道拥堵注入'},
+  {n:'月台装卸作业',   e:'DOCK-LOADING',    k:'物流', kc:'gn', f:88, s:5, c:214, d:'车辆靠台、拆垛上料、AGV 接驳全链路时序仿真'},
+  {n:'冷链仓储环境',   e:'COLD-CHAIN',      k:'仓储', kc:'cy', f:84, s:4, c:168, d:'-25℃ 低温抓取、地面结霜与湿滑扰动建模'},
+  {n:'跨境集装箱堆场', e:'CROSSBORDER-YARD',k:'海关', kc:'am', f:78, s:4, c:142, d:'箱区落位、龙门吊协同与多式联运换装流程'},
+  {n:'AGV 集群路径',   e:'FLEET-ROUTING',   k:'物流', kc:'gn', f:94, s:3, c:386, d:'24 台混行避障，死锁检测与动态重调度验证'},
+  {n:'分拣线抓取',     e:'SORT-GRASP',      k:'仓储', kc:'cy', f:90, s:2, c:226, d:'高速包裹抓取、位姿估计与滑移抑制策略'},
+  {n:'园区安防巡检',   e:'PATROL-GUARD',    k:'物流', kc:'gn', f:86, s:0, c:100, d:'四足巡检、管廊与变电站长航时任务编排'},
+  {n:'人机协同混场',   e:'HRI-MIXED',       k:'通用', kc:'cy', f:81, s:0, c:96,  d:'人车机共域作业，安全距离与减速策略验证'},
+];
+function renderScenes(){
+  const el = document.getElementById('sceneGrid'); if(!el) return;
+  el.innerHTML = SCENES.map(s=>`
+    <div class="scene">
+      <div class="glowline"></div>
+      <div class="h">
+        <div><div class="nm">${s.n}</div><div class="en">${s.e}</div></div>
+        <span class="tag ${s.kc}">${s.k}</span>
+      </div>
+      <div class="thumb"><span>3DGS · ${(s.s*1600+2400).toLocaleString('en-US')} frames</span></div>
+      <div class="meta2"><span>场景 <b>${s.s}</b></span><span>用例 <b>${s.c}</b></span><span>一致性 <b>${s.f}%</b></span></div>
+      <div class="desc">${s.d}</div>
+      <div class="mini"><i style="width:${s.f}%"></i></div>
+    </div>`).join('');
+}
+function drawSim(){
+  drawTrend('cv-sim', [
+    {data:[88,90,89,92,93,91,94,95,94,96,95,97,96,98,97,96,98,97,99,98,97,99,98,99],
+     color:'#3ddcff', fill:'rgba(61,220,255,.24)', dot:true},
+    {data:[84,86,85,88,89,87,90,91,90,92,91,93,92,94,93,92,94,93,95,94,93,95,94,95],
+     color:'#ffc247', dash:true},
+  ], {labels:HOURS, min:70, max:105});
+}
+
+/* =========================================================
+   实时数据微动
+   ========================================================= */
+let energyToday = 42860, taskCount = 1642;
+setInterval(()=>{
+  energyToday += Math.round(rnd(4,16));
+  const e1 = $('#ovEnergy'); if(e1) e1.textContent = fmt(energyToday);
+  const pv = Math.round(rnd(1180,1300)), ld = Math.round(rnd(2780,2960));
+  const p1 = $('#pPv'), p2 = $('#pLoad'), p3 = $('#pGrid');
+  if(p1) p1.textContent = fmt(pv);
+  if(p2) p2.textContent = fmt(ld);
+  if(p3) p3.textContent = '-' + fmt(Math.abs(ld-pv));
+  const soc = 72 + Math.round(rnd(-1.5,1.5));
+  const s1 = $('#socTxt'), s2 = $('#socBar');
+  if(s1) s1.textContent = soc;
+  if(s2) s2.style.width = soc+'%';
+  const l1 = $('#stLat'); if(l1) l1.innerHTML = Math.round(rnd(34,43))+'<i>ms</i>';
+  if(Math.random()>0.6){
+    taskCount += Math.round(rnd(1,5));
+    const t1 = $('#stTask'); if(t1) t1.innerHTML = fmt(taskCount)+'<i>单</i>';
+  }
+}, 3200);
+
+/* =========================================================
+   视图路由 / 初始化
+   ========================================================= */
+const RENDERERS = {
+  overview: drawOverview,
+  carbon: drawCarbon,
+  logistics: drawLogistics,
+  cloud: drawCloud,
+  sim: drawSim,
+};
+function drawCloud(){ /* 拓扑为静态 SVG，无 canvas 图 */ }
+
+$$('#tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    $$('#tabs button').forEach(x=>x.classList.remove('active'));
+    btn.classList.add('active');
+    $$('.view').forEach(v=>v.classList.remove('active'));
+    const v = document.getElementById('view-'+btn.dataset.view);
+    if(v) v.classList.add('active');
+    requestAnimationFrame(()=>{
+      const fn = RENDERERS[btn.dataset.view];
+      if(fn) fn();
+      if(btn.dataset.view==='overview') renderBIM();
+    });
+  });
+});
+
+let rzT;
+window.addEventListener('resize', ()=>{
+  clearTimeout(rzT);
+  rzT = setTimeout(()=>{
+    const active = document.querySelector('.view.active');
+    if(!active) return;
+    const k = active.id.replace('view-','');
+    const fn = RENDERERS[k];
+    if(fn) fn();
+  }, 180);
+});
+
+/* 启动 */
+seedFeed();
+renderBIM();
+renderDocks();
+renderVehs();
+renderRobots();
+renderTasks();
+renderTopo();
+renderScenes();
+drawOverview();
+
+/* 键盘 ← → 切换模块（演示用） */
+document.addEventListener('keydown', e=>{
+  if(e.key!=='ArrowRight' && e.key!=='ArrowLeft') return;
+  const btns = [...document.querySelectorAll('#tabs button')];
+  const i = btns.findIndex(b=>b.classList.contains('active'));
+  const n = clamp(i + (e.key==='ArrowRight'?1:-1), 0, btns.length-1);
+  if(btns[n]) btns[n].click();
+});
+
+/* 支持 ?view=carbon / logistics / cloud / sim 直接定位 */
+const qView = new URLSearchParams(location.search).get('view');
+if(qView){
+  const b = document.querySelector(`#tabs button[data-view="${qView}"]`);
+  if(b) b.click();
+}
+</script>
+</body>
+</html>
