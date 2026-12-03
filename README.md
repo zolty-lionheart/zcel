@@ -2,7 +2,7 @@
 
 吴中经开区零碳智慧物流园区的数字孪生演示，纯前端静态页面（Three.js r128 本地化，无外链、无构建步骤）。
 
-**在线预览**：https://zolty.github.io/zcel/
+**在线预览**：https://zolty-lionheart.github.io/zcel/
 
 ## 页面结构
 
